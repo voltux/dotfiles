@@ -25,6 +25,7 @@ font pango:JetBrainsMono NFM 10
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
+exec_always --no-startup-id xset s off -dpms # do not lock screen on inactivity
 bindsym $mod+Shift+q exec i3lock -t -i "$HOME/Pictures/manjaro-cat.png"
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
