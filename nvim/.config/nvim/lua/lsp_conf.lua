@@ -13,27 +13,31 @@ end
 vim.keymap.set('n', '<Leader>c<leader>', toggle_diagnostics,
     { noremap = true, silent = true, desc = "Diagnostics Toggle" })
 
--- Buffer-local setup, run whenever a server attaches.
-local custom_attach = function(_, bufnr)
-    vim.api.nvim_set_option_value('omnifunc', 'v:lua.vim.lsp.omnifunc', { buf = bufnr })
+-- Buffer-local setup, run whenever a server attaches. Done via LspAttach rather
+-- than on_attach in the '*' config: nvim-lspconfig's own lsp/<server>.lua files
+-- (rust_analyzer, clangd, terraformls) define on_attach, which overrides ours.
+vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('custom_lsp_attach', { clear = true }),
+    callback = function(args)
+        local bufnr = args.buf
+        vim.api.nvim_set_option_value('omnifunc', 'v:lua.vim.lsp.omnifunc', { buf = bufnr })
 
-    local function map(lhs, rhs, desc)
-        vim.keymap.set('n', lhs, rhs, { noremap = true, silent = true, buffer = bufnr, desc = desc })
-    end
+        local function map(lhs, rhs, desc)
+            vim.keymap.set('n', lhs, rhs, { noremap = true, silent = true, buffer = bufnr, desc = desc })
+        end
 
-    map('<leader>cd', vim.lsp.buf.definition, "LSP definition")
-    map('<leader>ct', vim.lsp.buf.type_definition, "LSP type definition")
-    map('<leader>cu', vim.lsp.buf.references, "LSP references")
-    map('<leader>cr', vim.lsp.buf.rename, "LSP rename")
-    map('<leader>cf', function() vim.lsp.buf.format { async = true } end, "LSP format")
-    map('<leader>cA', vim.lsp.buf.code_action, "LSP code action")
-end
+        map('<leader>cd', vim.lsp.buf.definition, "LSP definition")
+        map('<leader>ct', vim.lsp.buf.type_definition, "LSP type definition")
+        map('<leader>cu', vim.lsp.buf.references, "LSP references")
+        map('<leader>cr', vim.lsp.buf.rename, "LSP rename")
+        map('<leader>cf', function() vim.lsp.buf.format { async = true } end, "LSP format")
+        map('<leader>cA', vim.lsp.buf.code_action, "LSP code action")
+    end,
+})
 
--- Shared by every server: neovim merges the '*' config into each named one, so
--- this replaces repeating on_attach/capabilities eighteen times.
+-- Shared by every server: neovim merges the '*' config into each named one.
 vim.lsp.config('*', {
     capabilities = require('blink.cmp').get_lsp_capabilities(),
-    on_attach = custom_attach,
 })
 
 -- Only servers that need something beyond the defaults appear here.

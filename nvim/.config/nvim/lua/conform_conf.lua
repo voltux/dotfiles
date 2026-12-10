@@ -9,6 +9,7 @@ require("conform").setup({
 		zsh = { "beautysh" },
 		markdown = { "prettier" },
 		json = { "jq" },
+		rust = { "rustfmt" },
 	},
 })
 
